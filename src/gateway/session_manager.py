@@ -12,7 +12,8 @@ class SessionManager:
             self._sessions[sid]["locked_fields"][path]=value;return True
     async def update_progress(self,sid:str,phase:str,pct:int,out:Optional[Dict]=None)->bool:
         async with self._lock:
-            s=self._sessions.get(sid);if not s:return False
+            s=self._sessions.get(sid)
+            if not s:return False
             s["progress"][phase]=max(0,min(100,pct))
             if pct==100 and out:s["outputs"][phase]=out
             s["status"]="completed"if all(v==100 for v in s["progress"].values())else("error"if any(v==-1 for v in s["progress"].values())else"running");return True

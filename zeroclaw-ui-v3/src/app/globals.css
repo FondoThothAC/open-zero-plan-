@@ -1,0 +1,82 @@
+:root {
+  --bg-deep: #020205;
+  --bg-panel: rgba(10, 10, 15, 0.7);
+  --accent: #00d2ff;
+  --accent-glow: rgba(0, 210, 255, 0.4);
+  --text-main: #f0f0f0;
+  --text-muted: #888899;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --success: #00ffaa;
+  --error: #ff4466;
+  --sidebar-w: 320px;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden; /* Controlado por el layout del dashboard */
+  height: 100vh;
+}
+
+/* Glassmorphism Utility */
+.glass {
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+}
+
+.ai-glow {
+  box-shadow: 0 0 30px var(--accent-glow);
+}
+
+/* Scrollbar Style */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 10px;
+}
+
+/* Animations */
+@keyframes pulse-cyan {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.anim-pulse {
+  animation: pulse-cyan 3s infinite ease-in-out;
+}
+
+/* Industrial HUD Styles */
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.hud-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}

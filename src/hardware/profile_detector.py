@@ -26,7 +26,7 @@ class HardwareProfiler:
     def _load(self,fname):
         try:
             with open(self.PROFILES_DIR/fname,"r",encoding="utf-8")as f:return json.load(f)
-        except:return{"name":"fallback","runtime":"native","models":{"structured":"qwen2.5:1.5b","prose":"gemma2:2b"},"keep_alive":"0s","max_workers":1,"context_window":4096,"rag_mode":"sqlite_fts","cloud_fallback":True}
+        except:return{"name":"fallback","runtime":"native","models":{"structured":"qwen3.5:2b","prose":"gemma2:2b"},"keep_alive":"0s","max_workers":1,"context_window":4096,"rag_mode":"sqlite_fts","cloud_fallback":True}
     def generate_env(self,profile,hw,out=".env.zeroclaw"):
         v={"ZC_PROFILE":profile["name"],"ZC_STRUCT_MODEL":profile["models"]["structured"],"ZC_PROSE_MODEL":profile["models"]["prose"],"ZC_KEEP_ALIVE":profile.get("keep_alive","0s"),"ZC_CONTEXT_WINDOW":str(profile.get("context_window",8192)),"ZC_MAX_WORKERS":str(profile.get("max_workers",1)),"ZC_RAG_MODE":profile.get("rag_mode","chroma_light"),"ZC_CLOUD_FALLBACK":str(profile.get("cloud_fallback",False)).lower(),"ZC_OLLAMA_MEM_LIMIT":f"{max(2,int(hw['ram_gb']//2))}g","ZC_GATEWAY_MEM_LIMIT":f"{max(1,int(hw['ram_gb']//4))}g","ZC_GPU_COUNT":"1"if hw["has_cuda"]else"0","ZC_RUNTIME":profile.get("runtime","docker")}
         with open(out,"w")as f:f.writelines(f"{k}={v}\n"for k,v in v.items())

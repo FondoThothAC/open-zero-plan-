@@ -6,7 +6,8 @@ class ChatOrchestrator:
         self.sm,self.qm,self.skills=session_mgr,queue_mgr,skills;self.rag,self.llm,self.prof=rag,llm,profile
         self.memory:Dict[str,List[str]]={}
     async def process(self,sid:str,msg:str)->Dict[str,Any]:
-        session=await self.sm.get(sid);if not session:return{"response":"❌ Sesión no encontrada"}
+        session=await self.sm.get(sid)
+        if not session:return{"response":"❌ Sesión no encontrada"}
         intent=self._detect(msg);resp=await self._act(intent,msg,session)
         self.memory.setdefault(sid,[]).extend([msg,resp])
         if len(self.memory[sid])>self.prof.get("chat_memory_turns",10)*2:self.memory[sid]=self.memory[sid][-4:]
