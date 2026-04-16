@@ -28,3 +28,14 @@ data/models/
 
 # Docker
 .docker/
+
+# Frontend & NPM
+.npm_cache/
+node_modules/
+.next/
+out/
+build/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local

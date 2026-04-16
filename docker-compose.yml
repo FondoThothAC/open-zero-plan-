@@ -1,48 +1,40 @@
 version: '3.8'
-
 services:
   gateway:
-    build: 
-      context: .
-      dockerfile: gateway/Dockerfile
-    ports:
-      - "3002:3002"
-      - "8080:8080"
+    build: {context: ., dockerfile: ./src/gateway/Dockerfile}
+    ports: ["3002:3002", "8080:8080"]
     environment:
-      - ZEROCRAW_PROFILE=${ZC_PROFILE}
+      - ZC_PROFILE=${ZC_PROFILE}
       - ZC_STRUCT_MODEL=${ZC_STRUCT_MODEL}
       - ZC_PROSE_MODEL=${ZC_PROSE_MODEL}
-      - ZC_KEEP_ALIVE=${ZC_KEEP_ALIVE}
-      - ZC_CONTEXT_WINDOW=${ZC_CONTEXT_WINDOW}
-      - ZC_MAX_WORKERS=${ZC_MAX_WORKERS}
+      - ZC_KEEP_ALIVE=${ZC_KEEP_ALIVE:-0s}
+      - ZC_CONTEXT_WINDOW=${ZC_CONTEXT_WINDOW:-8192}
+      - ZC_MAX_WORKERS=${ZC_MAX_WORKERS:-2}
+      - ZC_RAG_MODE=${ZC_RAG_MODE:-sqlite_fts}
+      - ZC_CLOUD_FALLBACK=${ZC_CLOUD_FALLBACK:-false}
       - OLLAMA_URL=http://ollama:11434
-      - RAG_MODE=${ZC_RAG_MODE}
       - REDIS_URL=redis://redis:6379/0
-    volumes:
-      - ./data:/app/data
-      - ./profiles:/app/profiles:ro
-      - ./src:/app/src
-    depends_on: 
-      - ollama
-      - redis
+    volumes: [".:/app", "./data:/app/data", "./profiles:/app/profiles:ro"]
+    depends_on: [ollama, redis]
+    healthcheck: {test: ["CMD","curl","-f","http://localhost:3002/"], interval: 30s, timeout: 10s, retries: 3}
+    deploy: {resources: {limits: {memory: ${ZC_GATEWAY_MEM_LIMIT:-2g}}}}
     restart: unless-stopped
 
   ollama:
     image: ollama/ollama:latest
-    ports: 
-      - "11434:11434"
-    volumes: 
-      - "./data/models:/root/.ollama"
+    ports: ["11434:11434"]
+    volumes: ["./data/models:/root/.ollama"]
+    environment: {OLLAMA_HOST: "0.0.0.0", OLLAMA_KEEP_ALIVE: "${ZC_KEEP_ALIVE:-0s}"}
     deploy:
       resources:
-        limits:
-          memory: ${ZC_OLLAMA_MEM_LIMIT:-6g}
+        limits: {memory: ${ZC_OLLAMA_MEM_LIMIT:-6g}}
+        reservations: {devices: [{driver: nvidia, count: ${ZC_GPU_COUNT:-0}, capabilities: [gpu]}]}
     restart: unless-stopped
+    healthcheck: {test: ["CMD","curl","-f","http://localhost:11434/api/tags"], interval: 60s, timeout: 10s, retries: 3}
 
   redis:
     image: redis:7-alpine
-    ports: 
-      - "6379:6379"
-    volumes:
-      - ./data/redis:/data
+    ports: ["6379:6379"]
+    volumes: ["./data/redis:/data"]
+    command: redis-server --appendonly yes --maxmemory ${ZC_REDIS_MEM_LIMIT:-512mb} --maxmemory-policy allkeys-lru
     restart: unless-stopped

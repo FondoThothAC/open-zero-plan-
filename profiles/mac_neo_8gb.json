@@ -1,0 +1,16 @@
+{
+  "name": "mac_neo_8gb",
+  "runtime": "docker",
+  "models": {
+    "structured": "qwen2.5:3b",
+    "prose": "gemma2:2b"
+  },
+  "keep_alive": "0s",
+  "max_workers": 2,
+  "context_window": 8192,
+  "rag_mode": "sqlite_fts",
+  "concurrency_policy": "strict_sequential",
+  "memory_limit_mb": 6000,
+  "cloud_fallback": true,
+  "chat_memory_turns": 8
+}

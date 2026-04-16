@@ -1,0 +1,16 @@
+{
+  "name": "mac_m_series_16gb",
+  "runtime": "docker+mlx",
+  "models": {
+    "structured": "qwen2.5:7b",
+    "prose": "gemma2:9b"
+  },
+  "keep_alive": "5m",
+  "max_workers": 4,
+  "context_window": 16384,
+  "rag_mode": "chroma_light",
+  "concurrency_policy": "parallel_with_cache",
+  "memory_limit_mb": 12000,
+  "cloud_fallback": false,
+  "chat_memory_turns": 12
+}
