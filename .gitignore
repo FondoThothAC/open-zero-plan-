@@ -1,0 +1,30 @@
+# ZeroClaw .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+.env.zeroclaw
+
+# Data & Persistence (Sensitive/Large)
+data/
+logs/
+.profile_detection.tmp
+
+# Models (Do not upload 10GB of models)
+data/models/
+*.bin
+*.gguf
+*.mlx
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Docker
+.docker/

@@ -1,0 +1,12 @@
+{
+  "runtime": "native",
+  "docker_enabled": false,
+  "models": {
+    "structured": "qwen2.5:3b",
+    "prose": "gemma2:2b"
+  },
+  "max_workers": 1,
+  "rag_mode": "sqlite_fts",
+  "cloud_fallback": false,
+  "memory_limit_mb": 7000
+}

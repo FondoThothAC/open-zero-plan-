@@ -1,0 +1,172 @@
+# ==============================================================================
+# ZEROCLAW ADAPTIVE CORE - SPEC DRIVEN DEVELOPMENT
+# ==============================================================================
+# Proyecto: Suite de IA Local para Planes de Negocio (25-50 páginas)
+# Arquitectura: ZeroClaw (Sin dependencia de OpenClaw)
+# Enfoque: Constraint-Driven Generation + Hardware-Aware Adaptive Core
+# Hardware Soportado: Mac 8GB → M4 16GB → RTX A2000 → Cloud Enterprise
+# ==============================================================================
+
+project:
+  name: "ZeroClaw Adaptive Core"
+  version: "2.0.0"
+  description: |
+    Agente de negocios autónomo que investiga, analiza y genera planes de negocio
+    completos respetando "candados" del usuario. Arquitectura adaptativa que 
+    detecta hardware y ajusta modelo, concurrencia y RAG automáticamente.
+  
+  core_principles:
+    - "Zero Dependencies: Skills nativos Python/TS sin runtime externo"
+    - "Hardware-Aware: Perfil automático según RAM/VRAM/CPU"
+    - "Constraint-Driven: Candados técnicos que la IA NO puede sobrescribir"
+    - "Memory-First: keep_alive=0s + descarga forzada post-tarea"
+    - "Sliding Context: Inyección dinámica de contexto por sección"
+    - "Fallback Transparente: Local → Cloud sin intervención del usuario"
+
+  supported_tiers:
+    tier_0:
+      name: "Mac Mini 2012 / Legacy"
+      ram: "4-8GB"
+      runtime: "native"
+      model_structured: "qwen2.5:1.5b@Q3_K_M"
+      model_prose: "gemma2:2b@Q3_K_M"
+      max_workers: 1
+      rag_mode: "sqlite_fts"
+      context_window: 4096
+      
+    tier_1:
+      name: "MacBook Neo / Air 8GB (M1/M2)"
+      ram: "8GB"
+      runtime: "docker"
+      model_structured: "qwen2.5:3b@Q4_K_M"
+      model_prose: "gemma2:2b@Q4_K_M"
+      max_workers: 2
+      rag_mode: "chroma_light"
+      context_window: 8192
+      
+    tier_2:
+      name: "MacBook Pro M2 / Mini M4 (16GB)"
+      ram: "16GB"
+      runtime: "docker+mlx"
+      model_structured: "qwen2.5:7b@Q5_K_M"
+      model_prose: "gemma2:9b@Q4_K_M"
+      max_workers: 4
+      rag_mode: "chroma_full"
+      context_window: 16384
+      
+    tier_3:
+      name: "HP RTX A2000 (12GB VRAM)"
+      ram: "16GB+"
+      vram: "12GB"
+      runtime: "docker+cuda"
+      model_structured: "qwen2.5:14b@Q4_K_M"
+      model_prose: "gemma2:9b@Q4_K_M"
+      max_workers: 4
+      rag_mode: "chroma_full"
+      context_window: 32768
+      gpu_layers: 99
+      
+    tier_4:
+      name: "Oracle Cloud Ampere A1 + DGX"
+      ram: "24GB+"
+      runtime: "api"
+      model_structured: "qwen2.5:32b@FP16"
+      model_prose: "llama3.1:70b@Q8"
+      max_workers: 16
+      rag_mode: "cloud_vector"
+      context_window: 128000
+      cloud_fallback: true
+
+# ==============================================================================
+# DIAGRAMA DE ARQUITECTURA (Mermaid)
+# ==============================================================================
+architecture_diagram: |
+  ```mermaid
+  graph TB
+      subgraph "🖥️ Capa Cliente: VisionIA (NextJS)"
+          UI["Interfaz Principal<br/>Puerto: 8080"]
+          Wizard["Wizard Candados<br/>(Field Locking UI)"]
+          Editor["Editor de Plan<br/>(Secciones + Preview)"]
+      end
+
+      subgraph "🔗 API Gateway: ZeroClaw Core (FastAPI)"
+          GW["API Gateway<br/>Puerto: 3002"]
+          HPM["Hardware Profile Manager<br/>(Detecta RAM/VRAM/CPU)"]
+          QM["Queue Manager<br/>(Redis + Prioridades)"]
+          SM["Session Manager<br/>(Estado + Candados)"]
+          ZCR["ZeroClaw Registry<br/>(Skills Loader)"]
+          SSE["SSE Handler<br/>(Eventos en Tiempo Real)"]
+      end
+
+      subgraph "🧠 Capa de Inteligencia"
+          MR["Model Router<br/>(Qwen para JSON, Gemma para Prosa)"]
+          Ollama["Ollama Client<br/>(keep_alive dinámico)"]
+          RAG["RAG Engine<br/>(SQLite-FTS / Chroma / Cloud)"]
+      end
+
+      subgraph "⚙️ ZeroClaw Skills (Nativos)"
+          SK1["🔍 MarketResearch<br/>(OSINT + KB Query)"]
+          SK2["📊 FinancialProjections<br/>(Fórmulas + Escenarios)"]
+          SK3["✍️ DocumentGenerator<br/>(Estructura 25-50 págs)"]
+          SK4["🔐 FieldValidator<br/>(Candados + Consistencia)"]
+          SK5["🌐 MoltbotBridge<br/>(OSINT Opcional)"]
+      end
+
+      subgraph "💾 Almacenamiento Persistente"
+          KB["knowledge_base/<br/>(PDFs, TXTs, URLs indexadas)"]
+          MODELS["models/<br/>(Ollama + MLX cuantizados)"]
+          OUTPUTS["outputs/<br/>(Planes generados, logs)"]
+          SKILLS["skills/<br/>(Registry + Código)"]
+          REDIS["redis/<br/>(Colas + Estado)"]
+      end
+
+      subgraph "🌐 Externo (Opcional)"
+          WEB["Internet vía Moltbot<br/>(Solo si usuario habilita)"]
+          CLOUD["API Ollama Remota<br/>(Fallback transparente)"]
+      end
+
+      %% Flujos Principales
+      UI -->|HTTP POST/GET| GW
+      Wizard -->|Lock/Unlock Fields| GW
+      Editor -->|Generate Section| GW
+      
+      GW -->|Detecta Hardware| HPM
+      HPM -->|Carga Perfil| QM & SM & ZCR & MR
+      
+      QM -->|Encola por Prioridad| SK1 & SK2 & SK3
+      SM -->|Provee Candados| SK4
+      ZCR -->|Instancia Skill| SK1 & SK2 & SK3 & SK4 & SK5
+      
+      MR -->|Selecciona Modelo| Ollama
+      Ollama -->|Genera con keep_alive=0s| SK1 & SK2 & SK3
+      
+      SK1 -->|Consulta| RAG & WEB
+      SK2 -->|Calcula con fórmulas| RAG & Ollama
+      SK3 -->|Genera sección por sección| Ollama & RAG & SK4
+      SK4 -->|Valida candados| SK3 & OUTPUTS
+      
+      RAG <-->|Indexa/Recupera| KB
+      Ollama <-->|Carga/Descarga Modelos| MODELS
+      SK3 -->|Exporta PDF/DOCX| OUTPUTS
+      
+      QM <-->|Colas Priorizadas| REDIS
+      SSE -->|Emite Eventos| UI
+      
+      SK5 -->|Búsqueda Web| WEB
+      GW -->|Fallback si timeout| CLOUD
+
+      %% Estilos
+      classDef client fill:#e3f2fd,stroke:#1565c0
+      classDef gateway fill:#f3e5f5,stroke:#7b1fa2
+      classDef ai fill:#fce4ec,stroke:#c2185b
+      classDef skills fill:#fff8e1,stroke:#f57f17
+      classDef storage fill:#e8f5e9,stroke:#2e7d32
+      classDef external fill:#fff3e0,stroke:#ef6c00
+      
+      class UI,Wizard,Editor client
+      class GW,HPM,QM,SM,ZCR,SSE gateway
+      class MR,Ollama,RAG ai
+      class SK1,SK2,SK3,SK4,SK5 skills
+      class KB,MODELS,OUTPUTS,SKILLS,REDIS storage
+      class WEB,CLOUD external
+  ```

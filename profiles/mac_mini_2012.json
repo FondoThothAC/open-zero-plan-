@@ -1,0 +1,12 @@
+{
+  "runtime": "native",
+  "docker_enabled": false,
+  "models": {
+    "structured": "qwen2.5:1.5b",
+    "prose": "gemma2:2b"
+  },
+  "max_workers": 1,
+  "rag_mode": "mock",
+  "cloud_fallback": true,
+  "memory_limit_mb": 4000
+}

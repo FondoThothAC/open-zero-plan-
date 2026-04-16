@@ -1,0 +1,13 @@
+{
+  "runtime": "docker",
+  "docker_enabled": true,
+  "models": {
+    "structured": "qwen2.5:7b",
+    "prose": "gemma2:9b"
+  },
+  "max_workers": 2,
+  "rag_mode": "chroma_full",
+  "cloud_fallback": false,
+  "memory_limit_mb": 11000,
+  "vram_target_gb": 10
+}

@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  gateway:
+    build: 
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "3002:3002"
+      - "8080:8080"
+    environment:
+      - ZEROCRAW_PROFILE=${ZC_PROFILE}
+      - ZC_STRUCT_MODEL=${ZC_STRUCT_MODEL}
+      - ZC_PROSE_MODEL=${ZC_PROSE_MODEL}
+      - ZC_KEEP_ALIVE=${ZC_KEEP_ALIVE}
+      - ZC_CONTEXT_WINDOW=${ZC_CONTEXT_WINDOW}
+      - ZC_MAX_WORKERS=${ZC_MAX_WORKERS}
+      - OLLAMA_URL=http://ollama:11434
+      - RAG_MODE=${ZC_RAG_MODE}
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./profiles:/app/profiles:ro
+      - ./src:/app/src
+    depends_on: 
+      - ollama
+      - redis
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports: 
+      - "11434:11434"
+    volumes: 
+      - "./data/models:/root/.ollama"
+    deploy:
+      resources:
+        limits:
+          memory: ${ZC_OLLAMA_MEM_LIMIT:-6g}
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports: 
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    restart: unless-stopped

@@ -1,0 +1,12 @@
+{
+  "runtime": "native",
+  "docker_enabled": true,
+  "models": {
+    "structured": "qwen2.5:32b",
+    "prose": "gemma2:27b"
+  },
+  "max_workers": 4,
+  "rag_mode": "chroma_enterprise",
+  "cloud_fallback": false,
+  "memory_limit_mb": 24000
+}
