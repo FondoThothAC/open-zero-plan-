@@ -105,22 +105,58 @@ class CBIT01Generator(ZeroClawSkill):
 
             # --- 3. MERCADO ---
             story.append(Paragraph("3. Mercado", styles['SectionHeader']))
+            m_data = data.get("market", {}).get("data", {})
             story.append(Paragraph("Tendencias de mercado y perfil del cliente ideal (Buyer Persona).", styles['Normal']))
-            # Aquí iría la tabla comparativa de competencia de la pág 10 del ejemplo
-
-            # --- 6. PRESUPUESTO (SECCIÓN CRÍTICA) ---
-            story.append(Paragraph("6. Presupuesto", styles['SectionHeader']))
-            fin = data.get("financials", {}).get("data", {})
-            budget_data = [["Concepto", "Monto Estimado (MXN)", "Justificación"]]
-            budget_data.append(["Inversión Semilla", f"${fin.get('startup_costs', {}).get('total', 0):,.2f}", "Infraestructura inicial y legal"])
             
-            t_budget = Table(budget_data, colWidths=[2*inch, 2*inch, 2.5*inch])
-            t_budget.setStyle(TableStyle([
+            # Bloque de Embalaje y Etiquetado (UNISON 2026)
+            story.append(Paragraph("Estrategia de Embalaje y Etiquetado:", styles['SubSection']))
+            pkg = m_data.get("packaging", {})
+            story.append(Paragraph(f"<b>Estrategia:</b> {pkg.get('strategy', 'NAs')}", styles['Normal']))
+            
+            reqs = pkg.get("labeling_reqs", [])
+            if reqs:
+                story.append(Paragraph("Requisitos de Etiquetado:", styles['Normal']))
+                for r in reqs:
+                    story.append(Paragraph(f"• {r}", styles['Normal']))
+            story.append(Spacer(1, 10))
+
+            # --- 6. PRESUPUESTO & FINANZAS (SECCIÓN CRÍTICA) ---
+            story.append(Paragraph("4/6. Economía y Finanzas", styles['SectionHeader']))
+            fin = data.get("financials", {}).get("data", {})
+            
+            # Tabla de Capital de Trabajo (PPTX 4)
+            story.append(Paragraph("Capital de Trabajo Detallado:", styles['SubSection']))
+            wc = fin.get("working_capital", {})
+            wc_data = [["Concepto", "Monto (MXN)"]]
+            for k, v in wc.get("breakdown", {}).items():
+                wc_data.append([k, f"${v:,.2f}"])
+            wc_data.append([Paragraph("<b>TOTAL CAPITAL TRABAJO</b>", styles['Normal']), f"<b>${wc.get('total', 0):,.2f}</b>"])
+            
+            t_wc = Table(wc_data, colWidths=[3.5*inch, 2*inch])
+            t_wc.setStyle(TableStyle([
+                ('BACKGROUND', (0,0), (-1,0), colors.navy),
+                ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+                ('GRID', (0,0), (-1,-1), 0.5, colors.grey)
+            ]))
+            story.append(t_wc)
+            story.append(Spacer(1, 15))
+
+            # Comparativa Evaluación Económica vs Financiera
+            story.append(Paragraph("Evaluación de Factibilidad:", styles['SubSection']))
+            econ = fin.get("economic_eval", {})
+            fina = fin.get("financial_eval", {})
+            
+            eval_data = [["Indicador", "Eval. Económica (Propia)", "Eval. Financiera (Deuda)"]]
+            eval_data.append(["TIR (%)", f"{econ.get('tir',0)*100:.2f}%", f"{fina.get('tir',0)*100:.2f}%"])
+            eval_data.append(["VAN (MXN)", f"${econ.get('van',0):,.2f}", "Calculado con interés"])
+            
+            t_eval = Table(eval_data, colWidths=[2.2*inch, 2.15*inch, 2.15*inch])
+            t_eval.setStyle(TableStyle([
                 ('BACKGROUND', (0,0), (-1,0), colors.darkcyan),
                 ('TEXTCOLOR', (0,0), (-1,0), colors.white),
                 ('GRID', (0,0), (-1,-1), 0.5, colors.grey)
             ]))
-            story.append(t_budget)
+            story.append(t_eval)
 
             # --- 10. MODELO DE NEGOCIO ---
             story.append(Paragraph("10. Modelo de Negocio (Canvas)", styles['SectionHeader']))
